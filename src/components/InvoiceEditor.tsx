@@ -1,6 +1,20 @@
-import type { CurrencyCode, DiscountType, DocType, InvoiceDocument, LineItem } from '../types/invoice';
-import { CURRENCIES, formatMoney } from '../utils/currency';
+import type {
+  CurrencyCode,
+  DiscountType,
+  DocType,
+  InvoiceDocument,
+  LineItem,
+  SheetAccent,
+} from '../types/invoice';
+import { calculateTotals, CURRENCIES, formatMoney } from '../utils/currency';
 import { createId } from '../utils/defaults';
+
+const SHEET_ACCENTS: { value: SheetAccent; label: string }[] = [
+  { value: '#14532D', label: 'Forest Emerald' },
+  { value: '#1E3A5F', label: 'Ink Navy' },
+  { value: '#9A3412', label: 'Terracotta' },
+  { value: '#18181B', label: 'Charcoal' },
+];
 import {
   ChevronDownIcon,
   ChevronUpIcon,
@@ -119,7 +133,26 @@ export function InvoiceEditor({
       )}
 
       <fieldset className="editor-section">
-        <legend className="section-legend">Document Details</legend>
+        <div className="section-header-row">
+          <legend className="section-legend">01 / Document Details</legend>
+          <div className="accent-swatches" role="group" aria-label="Invoice ink color">
+            {SHEET_ACCENTS.map((swatch) => {
+              const active = (doc.sheetAccent ?? '#14532D') === swatch.value;
+              return (
+                <button
+                  key={swatch.value}
+                  type="button"
+                  className={`swatch-btn ${active ? 'is-active' : ''}`}
+                  style={{ '--swatch-color': swatch.value } as React.CSSProperties}
+                  onClick={() => updateField('sheetAccent', swatch.value)}
+                  aria-label={`Set document ink to ${swatch.label}`}
+                  aria-pressed={active}
+                  title={swatch.label}
+                />
+              );
+            })}
+          </div>
+        </div>
         <div className="grid-2">
           <div className="field">
             <label htmlFor="doc-number">
@@ -176,7 +209,7 @@ export function InvoiceEditor({
 
       <div className="grid-2 parties-grid">
         <fieldset className="editor-section">
-          <legend className="section-legend">From (Your Details)</legend>
+          <legend className="section-legend">02 / From (Your Details)</legend>
           <div className="field">
             <label htmlFor="from-name">Business or Full Name</label>
             <input
@@ -246,7 +279,7 @@ export function InvoiceEditor({
 
       <fieldset className="editor-section">
         <div className="section-header-row">
-          <legend className="section-legend">Line Items</legend>
+          <legend className="section-legend">03 / Line Items</legend>
           <button type="button" className="btn btn-secondary btn-sm" onClick={addItem}>
             <PlusIcon />
             <span>Add Line Item</span>
@@ -373,7 +406,7 @@ export function InvoiceEditor({
       </fieldset>
 
       <fieldset className="editor-section">
-        <legend className="section-legend">Tax &amp; Discount</legend>
+        <legend className="section-legend">04 / Tax &amp; Discount</legend>
         <div className="grid-3">
           <div className="field">
             <label htmlFor="tax-rate">Tax Rate (%)</label>
@@ -419,7 +452,7 @@ export function InvoiceEditor({
       </fieldset>
 
       <fieldset className="editor-section">
-        <legend className="section-legend">Payment Notes &amp; Terms</legend>
+        <legend className="section-legend">05 / Payment Notes &amp; Terms</legend>
         <div className="grid-2">
           <div className="field">
             <label htmlFor="doc-notes">Payment Instructions</label>
@@ -445,13 +478,23 @@ export function InvoiceEditor({
       </fieldset>
 
       <div className="editor-primary-actions">
-        <button type="submit" className="btn btn-secondary">
-          Save Draft
-        </button>
-        <button type="button" className="btn btn-primary" onClick={onPrint}>
-          <PrinterIcon />
-          <span>Print / Save PDF</span>
-        </button>
+        <div className="editor-live-total">
+          <span className="live-total-label">
+            {doc.docType === 'invoice' ? 'Total Due' : 'Estimated Total'}
+          </span>
+          <strong className="live-total-value mono-num">
+            {formatMoney(calculateTotals(doc).total, doc.currency)}
+          </strong>
+        </div>
+        <div className="editor-action-btns">
+          <button type="submit" className="btn btn-secondary">
+            Save Draft
+          </button>
+          <button type="button" className="btn btn-primary" onClick={onPrint}>
+            <PrinterIcon />
+            <span>Print / Save PDF</span>
+          </button>
+        </div>
       </div>
     </form>
   );

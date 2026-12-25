@@ -21,6 +21,7 @@ export function createBlankDocument(): InvoiceDocument {
   return {
     id: createId('doc'),
     docType: 'invoice',
+    sheetAccent: '#14532D',
     invoiceNumber: 'INV-001',
     issueDate: todayIso(),
     dueDate: plusDaysIso(14),
@@ -56,6 +57,7 @@ export function createSampleDocument(): InvoiceDocument {
   return {
     id: createId('doc'),
     docType: 'invoice',
+    sheetAccent: '#14532D',
     invoiceNumber: 'INV-SAMPLE-01',
     issueDate: todayIso(),
     dueDate: plusDaysIso(14),

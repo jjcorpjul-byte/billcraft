@@ -1,5 +1,7 @@
 export type DocType = 'invoice' | 'estimate';
 
+export type SheetAccent = '#14532D' | '#1E3A5F' | '#9A3412' | '#18181B';
+
 export type CurrencyCode =
   | 'USD'
   | 'EUR'
@@ -22,6 +24,7 @@ export interface LineItem {
 export interface InvoiceDocument {
   id: string;
   docType: DocType;
+  sheetAccent?: SheetAccent;
   invoiceNumber: string;
   issueDate: string;
   dueDate: string;
